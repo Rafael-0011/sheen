@@ -10,7 +10,7 @@ pub struct Logger {
     colorize: bool,
     fields: Vec<(String, String)>,
     formatter: Box<dyn Formatter>,
-    time_format: Option<&'static str>,
+    time_format: Option<String>,
 }
 
 impl Logger {
@@ -47,8 +47,8 @@ impl Logger {
         self
     }
 
-    pub fn time_format(mut self, time_format: &'static str) -> Self {
-        self.time_format = Some(time_format);
+    pub fn time_format(mut self, time_format: &str) -> Self {
+        self.time_format = Some(time_format.to_string());
         self
     }
 
@@ -66,7 +66,7 @@ impl Logger {
             colorize: std::io::stderr().is_terminal(),
             fields: new_fields,
             formatter: Box::new(TextFormatter::new(self.colorize)),
-            time_format: self.time_format,
+            time_format: self.time_format.clone(),
         }
     }
 
@@ -95,10 +95,8 @@ impl Logger {
         }
 
         let timestamp = if self.show_timestamp {
-            match &self.time_format {
-                Some(fmt) => Some(Local::now().format(fmt).to_string()),
-                None => Some(Local::now().format("%H:%M:%S").to_string()),
-            }
+            let fmt = self.time_format.as_deref().unwrap_or("%H:%M:%S");
+            Some(Local::now().format(fmt).to_string())
         } else {
             None
         };
